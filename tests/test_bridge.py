@@ -42,6 +42,17 @@ def _start():
     time.sleep(0.2)
 
 
+def setup_module():
+    """pytest: the listeners have to run before the tests (run directly, __main__ starts them)."""
+    global _before
+    _before = config.BRIDGE_PORT, config.BRIDGE_RELAY_PORT, config.ADVERTISED_IP
+    _start()
+
+
+def teardown_module():
+    config.BRIDGE_PORT, config.BRIDGE_RELAY_PORT, config.ADVERTISED_IP = _before
+
+
 def _hello(token):
     c = socket.create_connection(("127.0.0.1", config.BRIDGE_PORT), timeout=5)
     c.sendall(f"SADKB1 HELLO {token}\n".encode())

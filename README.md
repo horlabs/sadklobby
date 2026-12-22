@@ -29,6 +29,7 @@ The server reads the game's own message schema, which is not distributed with it
 your game installation to `sadk_lobby/data/msgdefs.ini`.
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate     # Debian/Ubuntu: apt install python3-venv
 pip install -r requirements.txt
 export SADK_ADVERTISE_IP=203.0.113.10     # the IP address players reach the server at
 python -m sadk_lobby

@@ -23,10 +23,13 @@ Without it the server refuses to start and tells you where the file belongs.
 
 ```bash
 cd server
-python3 -m venv .venv                 # optional, but keeps things tidy
+python3 -m venv .venv                 # Debian/Ubuntu: apt install python3-venv first
 . .venv/bin/activate                  # Windows: .venv\Scripts\activate
-pip install -r requirements.txt       # cryptography, twofish (the game's login crypto)
+pip install -r requirements.txt       # cryptography (the game's login crypto)
 ```
+
+The virtual environment is optional on Windows. Debian 12 and later and current Ubuntu versions need it: their
+system Python refuses `pip install` ("externally-managed-environment").
 
 ## 4. Tell the server its address
 
@@ -62,7 +65,7 @@ and these **UDP** ports, for the remake's matches (`docs/rendezvous-protocol.md`
 ## 6. Start it
 
 ```bash
-python3 -m sadk_lobby
+python3 -m sadk_lobby                  # with the virtual environment active, or .venv/bin/python -m sadk_lobby
 ```
 
 The banner shows the lobby port and the advertised IP. Stop it with Ctrl+C.
@@ -78,7 +81,7 @@ After=network-online.target
 [Service]
 WorkingDirectory=/path/to/server
 Environment=SADK_ADVERTISE_IP=203.0.113.10
-ExecStart=/usr/bin/python3 -u -m sadk_lobby
+ExecStart=/path/to/server/.venv/bin/python -u -m sadk_lobby
 Restart=always
 RestartSec=3
 
@@ -87,6 +90,7 @@ WantedBy=default.target
 ```
 
 Then `systemctl --user enable --now sadk-lobby`, logs with `journalctl --user -u sadk-lobby -f`.
+`sudo loginctl enable-linger <user>` keeps it running while that user is not logged in.
 
 ## 7. Players
 

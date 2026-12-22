@@ -20,11 +20,7 @@ try:
 except ImportError:  # pragma: no cover
     ECDH_AVAILABLE = False
 
-try:
-    import twofish as _twofish_mod
-    TWOFISH_AVAILABLE = True
-except ImportError:  # pragma: no cover
-    TWOFISH_AVAILABLE = False
+from .twofish import Twofish
 
 
 # ── DER helpers ───────────────────────────────────────────────────────────────
@@ -97,9 +93,7 @@ def handle_login_key(key_bytes):
 
 # ── Twofish CTR ───────────────────────────────────────────────────────────────
 def _twofish_ctr(key, iv, data):
-    if not TWOFISH_AVAILABLE:
-        raise ImportError("pip install twofish")
-    tf = _twofish_mod.Twofish(key)
+    tf = Twofish(key)
     counter = bytearray(iv)
     out = bytearray()
     pos = 0

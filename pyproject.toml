@@ -12,7 +12,6 @@ license = { text = "MIT" }
 authors = [{ name = "J4n1X" }]
 dependencies = [
     "cryptography>=3.0",
-    "twofish>=0.3.0",
 ]
 
 [project.scripts]

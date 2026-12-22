@@ -18,32 +18,23 @@ from .log import log, set_log_path
 
 
 def _check_crypto_deps():
-    """Fail LOUDLY if the login-crypto deps are missing.
+    """Fail LOUDLY if the login-crypto dependency is missing.
 
-    The login handshake (ECDH 201/202 + Twofish session key 207 + token 213) cannot be done
-    without `cryptography` and `twofish`. If they're absent the stub used to start anyway, send a
-    blank/unencrypted 207, and CRASH the real client at login — with a misleading "twofish not
-    installed" log buried mid-session. `twofish` is a build-from-source C extension with no Linux
-    wheel, so a bare box silently fails to compile it. Surface that at startup instead. (s39.5)
+    The login handshake (ECDH 201/202) cannot be done without `cryptography`. If it is absent the
+    server would start anyway and CRASH the real client at login. Surface that at startup instead.
+    (Twofish, the other half of the handshake, is part of this package: twofish.py.)
     """
-    missing = []
-    if not crypto.ECDH_AVAILABLE:
-        missing.append("cryptography  (pip install cryptography)")
-    if not crypto.TWOFISH_AVAILABLE:
-        missing.append("twofish       (pip install twofish  -- needs a C compiler: "
-                       "apt install build-essential python3-dev)")
-    if missing:
-        bar = "!" * 70
-        print(f"\n{bar}")
-        print("  FATAL: login-crypto dependency missing -- the client WILL crash at login.")
-        for m in missing:
-            print(f"    - {m}")
-        print(f"  Python: {sys.executable}")
-        print("  Install the dep for THIS interpreter (venv mismatch is the usual cause),")
-        print("  then verify:  python -c \"import twofish, cryptography; print('crypto OK')\"")
-        print(f"{bar}\n")
-        return False
-    return True
+    if crypto.ECDH_AVAILABLE:
+        return True
+    bar = "!" * 70
+    print(f"\n{bar}")
+    print("  FATAL: login-crypto dependency missing -- the client WILL crash at login.")
+    print("    - cryptography  (pip install cryptography)")
+    print(f"  Python: {sys.executable}")
+    print("  Install the dep for THIS interpreter (venv mismatch is the usual cause),")
+    print("  then verify:  python -c \"import cryptography; print('crypto OK')\"")
+    print(f"{bar}\n")
+    return False
 
 
 def _make_listener(port, label):
@@ -104,7 +95,7 @@ def main(argv=None):
         f.write(f"SaDK TinCat stub server (sadk_lobby)\nStarted: {datetime.now()}\n\n")
     os.makedirs(config.BIN_DIR, exist_ok=True)
 
-    # Refuse to start without the login-crypto deps — a missing twofish silently crashes the
+    # Refuse to start without the login-crypto dep — a missing `cryptography` crashes the
     # real client at login (the exact Linux-third-machine trap). Better a clear abort than that.
     if not _check_crypto_deps():
         sys.exit(2)

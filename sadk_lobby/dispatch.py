@@ -599,7 +599,7 @@ def _auth_cipher(conn, fields, ticket, check_password):
         store.set_password(name, bytes.fromhex(creds["password_raw"]))
         log(f"  [AUTH] {name!r}: first login — registered with this password (change it with !setpwd)")
     session = None
-    if crypto.TWOFISH_AVAILABLE and conn.shared:
+    if conn.shared:
         # KEEP the 32B session key (the token 213/214 crypto almost certainly uses it as the key,
         # and the stub must know it to build a valid 214; s31).
         conn.session_key = os.urandom(32)

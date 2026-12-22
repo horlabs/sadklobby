@@ -15,7 +15,7 @@ Test account (hardcoded):
 
 SETUP:
   1. data/lobby/config/LobbySettings.ini  →  Host = "127.0.0.1"
-  2. pip install cryptography twofish
+  2. pip install cryptography
   3. python tincat_server.py
   4. Start the game and log in with username=test / password=test / serial=test
 """
@@ -33,12 +33,7 @@ except ImportError:
     ECDH_AVAILABLE = False
     print("WARNING: pip install cryptography")
 
-try:
-    import twofish as _twofish_mod
-    TWOFISH_AVAILABLE = True
-except ImportError:
-    TWOFISH_AVAILABLE = False
-    print("WARNING: pip install twofish")
+from sadk_lobby.twofish import Twofish
 
 # ── Hardcoded test account ────────────────────────────────────────────────────
 TEST_USERNAME   = "test"
@@ -162,8 +157,7 @@ def crypto_handle_login_key(key_bytes):
     return _encode_reply_cipher(ks, xored), shared
 
 def _twofish_ctr(key, iv, data):
-    if not TWOFISH_AVAILABLE: raise ImportError("pip install twofish")
-    tf = _twofish_mod.Twofish(key)
+    tf = Twofish(key)
     counter = bytearray(iv); out = bytearray(); pos = 0
     while pos < len(data):
         ks = bytearray(tf.encrypt(bytes(counter)))
@@ -919,7 +913,7 @@ class Conn:
 
         self._logged_in = True
         sk     = os.urandom(32)
-        secret = crypto_encrypt_session_key(sk, self._shared) if TWOFISH_AVAILABLE else None
+        secret = crypto_encrypt_session_key(sk, self._shared)
         self._send_login_reply_cipher(ticket, secret)
 
     def _send_login_reply_cipher(self, ticket, session_cipher=None):
